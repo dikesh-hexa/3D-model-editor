@@ -8,7 +8,6 @@ import { Loader } from "./Loader";
 import { Env } from "./Env";
 import { useMainContext } from "../../context/MainContext";
 import { NormalizedModelGroup } from "./NormalizedModelGroup";
-import { isManuallyModelled } from "../../utils/dimensionUtils";
 
 export const ViewportCanvas = observer(() => {
   const stateManager = useMainContext();
@@ -36,7 +35,7 @@ export const ViewportCanvas = observer(() => {
           </h2>
         </div>
       )}
-      {modelUrl && isManuallyModelled(sideBarManager.selectedModel, modelUrl) && (
+      {modelUrl && (
         <button
           type="button"
           role="switch"
@@ -57,6 +56,12 @@ export const ViewportCanvas = observer(() => {
             />
           </span>
         </button>
+      )}
+      {modelUrl && dimensionsVisible && (
+        <div className="absolute left-6 top-6 z-10 rounded-md bg-white/85 px-3 py-2 text-xs text-gray-700 shadow-sm backdrop-blur">
+          <p><span className="font-semibold">SCM</span>: Seat to Cut Measurement</p>
+          <p><span className="font-semibold">TCM</span>: Tip to Cut Measurement</p>
+        </div>
       )}
       <Canvas
         camera={{ position: [0, 2, 7.5], fov: 45, near: 0.1, far: 15 }}

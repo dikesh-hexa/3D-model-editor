@@ -156,9 +156,9 @@ export function buildCutLengthLayouts(
   let y = base;
   // Shorter span nearest the part, longer one stacked above it.
   if (xSeat !== undefined) {
-    layouts.push(row("SeatToCut", `Seat to Cut Length (${fmt(xSeat - xCut)} mm)`, xSeat, xCut, y, CUT_BLACK));
+    layouts.push(row("SeatToCut", `${fmt(xSeat - xCut)} mm (SCM)`, xSeat, xCut, y, CUT_BLACK));
     y += rowGap + margin * 0.5;
   }
-  layouts.push(row("TipToCut", `Tip to Cut Length (${fmt(xTip - xCut)} mm)`, xTip, xCut, y, CUT_BLACK));
+  layouts.push(row("TipToCut", `${fmt(xTip - xCut)} mm (TCM)`, xTip, xCut, y, CUT_BLACK));
   return layouts;
 }
