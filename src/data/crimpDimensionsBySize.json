@@ -1,0 +1,38 @@
+{
+  "10": {
+    "endOfCollarToCut": 3.583,
+    "cutToHoseShowing": 18.387
+  },
+  "12": {
+    "endOfCollarToCut": 3.476,
+    "cutToHoseShowing": 18.358
+  },
+  "16": {
+    "endOfCollarToCut": 3.466,
+    "cutToHoseShowing": 18.299
+  },
+  "20": {
+    "endOfCollarToCut": 3.445,
+    "cutToHoseShowing": 29.581
+  },
+  "24": {
+    "endOfCollarToCut": 3.438,
+    "cutToHoseShowing": 39.923
+  },
+  "28": {
+    "endOfCollarToCut": 5.004,
+    "cutToHoseShowing": 39.64
+  },
+  "32": {
+    "endOfCollarToCut": 7.258,
+    "cutToHoseShowing": 43.776
+  },
+  "06": {
+    "endOfCollarToCut": 3.549,
+    "cutToHoseShowing": 15.563
+  },
+  "08": {
+    "endOfCollarToCut": 3.5,
+    "cutToHoseShowing": 15.665
+  }
+}

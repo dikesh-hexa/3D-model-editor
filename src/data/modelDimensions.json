@@ -1,8 +1,8 @@
 {
   "AC-10-08-GX": {
     "A": 22.12
-  } , 
-  "AC-10-30JICDS-X":{
+  },
+  "AC-10-30JICDS-X": {
     "A": 25.4
   },
   "AC-08-120-WFFD": {
@@ -11,13 +11,85 @@
   "AC-16-90-WFFDDS": {
     "chainSpanAbove": true
   },
-  "AC-10-JX" : {
+  "AC-10-JX": {
     "A": 28.6
   },
-  "AC-16-60JICDS-X":{
+  "AC-16-60JICDS-X": {
     "A": 38.1
   },
-  "AC-20-30JICDS-X":{
-    "A": 46.0
+  "AC-20-30JICDS-X": {
+    "A": 46
+  },
+  "AC-08-0027": {
+    "tee": true
+  },
+  "HPSB-04-0003": {
+    "tee": true
+  },
+  "SB-03-BJT-M10-7": {
+    "tee": true
+  },
+  "SB-04-0007-X": {
+    "tee": true
+  },
+  "SB-04-0034-X": {
+    "tee": true
+  },
+  "SB-04-0045-X": {
+    "tee": true
+  },
+  "SB-04-0046-X": {
+    "tee": true
+  },
+  "AC-06-0021": {
+    "tee": true
+  },
+  "AC-06-0024": {
+    "tee": true
+  },
+  "AC-06-0028": {
+    "tee": true
+  },
+  "AC-06-0080-X": {
+    "tee": true
+  },
+  "AC-08-0013": {
+    "tee": true
+  },
+  "AC-08-0017-X": {
+    "tee": true
+  },
+  "AC-08-0028-X": {
+    "tee": true
+  },
+  "AC-08-0039": {
+    "tee": true
+  },
+  "AC-10-0020": {
+    "tee": true
+  },
+  "AC-10-0061": {
+    "tee": true
+  },
+  "SB-02-0026-X": {
+    "tee": true
+  },
+  "SB-03-0006-X": {
+    "tee": true
+  },
+  "SB-03-0015-X": {
+    "tee": true
+  },
+  "SB-04-0006-7": {
+    "tee": true
+  },
+  "SB-04-0011-7": {
+    "tee": true
+  },
+  "SB-04-0031-7": {
+    "tee": true
+  },
+  "SB-04-0041-3": {
+    "tee": true
   }
 }

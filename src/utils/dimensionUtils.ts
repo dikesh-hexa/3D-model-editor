@@ -43,6 +43,8 @@ export interface ModelDimensionConfig {
   chainSpanLine?: boolean;
   /** Place the DE -> E chain dimension above its measured points. */
   chainSpanAbove?: boolean;
+  /** Tee fitting (three ends): no tip / seat to cut-length dimensions. */
+  tee?: boolean;
 }
 
 export function getFixedDimensions(modelName?: string | null): ModelDimensionConfig {
@@ -61,7 +63,7 @@ export interface DimensionLabel {
   position: THREE.Vector3;
   text: string;
   /** center: centred on position; left/right: text sits to that side of it */
-  align: "center" | "left" | "right";
+  align: "center" | "left" | "right" | "above";
   color: string;
 }
 
@@ -75,6 +77,9 @@ export interface DimensionLayout {
   dashSize: number;
   gapSize: number;
   dotRadius: number;
+  /** In-plane axes the label text is laid along (text lies in the dimension plane) */
+  textU?: THREE.Vector3;
+  textV?: THREE.Vector3;
 }
 
 const mm = (metres: number) => (metres * 1000).toFixed(2);
@@ -194,7 +199,7 @@ export function buildDimensionLayouts(
     Math.max(0, ...corners.map((c) => c.clone().sub(from).dot(dir)));
 
   const layouts: DimensionLayout[] = [];
-  const common = { dashSize, gapSize, dotRadius };
+  const common = { dashSize, gapSize, dotRadius, textU: uAxis, textV: vAxis };
 
   const projectedPairs = pairs.map((f) => {
     const p1 = project(f.p1);

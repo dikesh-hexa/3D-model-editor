@@ -1,0 +1,32 @@
+{
+  "_note": "Values in mm, same meaning as crimpDimensionsBySize.json. From the sheet: totalCrimp = total crimp bounding box (column 2), endOfCollarToCut = end of hose collar to cut (column 3). cutToHoseShowing = totalCrimp - endOfCollarToCut. Keyed by fitting family prefix, then by the two-digit size in the model number. AC is in crimpDimensionsBySize.json.",
+  "AR": {
+    "06": { "totalCrimp": 26.701, "endOfCollarToCut": 7.582, "cutToHoseShowing": 19.119 },
+    "08": { "totalCrimp": 29.034, "endOfCollarToCut": 7.749, "cutToHoseShowing": 21.285 },
+    "10": { "totalCrimp": 32.158, "endOfCollarToCut": 11.12, "cutToHoseShowing": 21.038 },
+    "12": { "totalCrimp": 38.234, "endOfCollarToCut": 11.46, "cutToHoseShowing": 26.774 },
+    "16": { "totalCrimp": 38, "endOfCollarToCut": 15.164, "cutToHoseShowing": 22.836 }
+  },
+  "PL": {
+    "24": { "totalCrimp": 39.182, "endOfCollarToCut": 10.949, "cutToHoseShowing": 28.233 },
+    "28": { "totalCrimp": 44.902, "endOfCollarToCut": 14.18, "cutToHoseShowing": 30.722 },
+    "32": { "totalCrimp": 44.654, "endOfCollarToCut": 13.063, "cutToHoseShowing": 31.591 }
+  },
+  "HPSB": {
+    "04": { "totalCrimp": 21.811, "endOfCollarToCut": 7.66, "cutToHoseShowing": 14.151 },
+    "06": { "totalCrimp": 27.395, "endOfCollarToCut": 8.36, "cutToHoseShowing": 19.035 }
+  },
+  "SB": {
+    "02": { "totalCrimp": 11.772, "endOfCollarToCut": 2.5, "cutToHoseShowing": 9.272 },
+    "03": { "totalCrimp": 14.685, "endOfCollarToCut": 2.953, "cutToHoseShowing": 11.732 },
+    "04": { "totalCrimp": 15.75, "endOfCollarToCut": 2.838, "cutToHoseShowing": 12.912 },
+    "06": { "totalCrimp": 23.455, "endOfCollarToCut": 3.423, "cutToHoseShowing": 20.032 }
+  },
+  "DR": {
+    "06": { "totalCrimp": 25.336, "endOfCollarToCut": 3.206, "cutToHoseShowing": 22.13 },
+    "08": { "totalCrimp": 26.179, "endOfCollarToCut": 3.134, "cutToHoseShowing": 23.045 },
+    "10": { "totalCrimp": 30.617, "endOfCollarToCut": 3.616, "cutToHoseShowing": 27.001 },
+    "12": { "totalCrimp": 36.99, "endOfCollarToCut": 3.958, "cutToHoseShowing": 33.032 },
+    "16": { "totalCrimp": 41.07, "endOfCollarToCut": 4.041, "cutToHoseShowing": 37.029 }
+  }
+}

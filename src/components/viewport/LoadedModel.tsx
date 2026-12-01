@@ -6,7 +6,6 @@ import materialsDataRaw from "../../data/materials.json";
 import partAliasesData from "../../data/partAliases.json";
 import { resolvePart } from "../../utils/finishUtils";
 import { sharedMaterialCache } from "../../utils/materialCache";
-import { isManuallyModelled } from "../../utils/dimensionUtils";
 import { ModelDimensions } from "./ModelDimensions";
 
 const materialsData = materialsDataRaw.materials;
@@ -155,9 +154,9 @@ export function LoadedModel({
     }
     return null;
   }, [materialGltf]);
-
-  // Dimension overlay (A/B/C) is only for the Manually Modelled collection
-  const showDimensions = dimensionsVisible && isManuallyModelled(currentModel, url);
+  // A/B/C dimensions come from Dim_* empties (Manually Modelled GLBs); the
+  // tip/seat to cut-length rows are drawn for every fitting.
+  const showDimensions = dimensionsVisible;
   const dimensionModelName =
     currentModel?.name ??
     decodeURI(url).split("/").pop()?.replace(/\.glb$/i, "");
@@ -191,7 +190,7 @@ export function LoadedModel({
         }
         return null;
       })}
-      {showDimensions && scene && <ModelDimensions scene={scene} modelName={dimensionModelName} />}
+      {showDimensions && scene && <ModelDimensions scene={scene} modelName={dimensionModelName} modelId={currentModel?.id} />}
     </group>
   );
 }

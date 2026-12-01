@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import * as THREE from "three";
-import { Html, Line } from "@react-three/drei";
+import { Line, Text } from "@react-three/drei";
 import {
   buildDimensionLayouts,
+  type DimensionLayout,
+  type DimensionLabel,
   getFixedDimensions,
   EXCLUDE_FROM_BOUNDS,
   DIM_BLACK,
 } from "../../utils/dimensionUtils";
+import { buildCutLengthLayouts } from "../../utils/cutLengthDimensions";
 
 const noRaycast = () => null;
 
@@ -19,11 +22,43 @@ function Arrow({ tri, color }: { tri: THREE.Vector3[]; color: string }) {
   );
 }
 
-const ALIGN_TRANSFORM = {
-  center: undefined,
-  left: "translate(10px, -50%)",
-  right: "translate(calc(-100% - 10px), -50%)",
-} as const;
+/**
+ * Label text lies in the dimension plane, so it turns with the model exactly
+ * like the lines and arrows do.
+ */
+function DimensionText({ layout, label }: { layout: DimensionLayout; label: DimensionLabel }) {
+  const u = layout.textU ?? new THREE.Vector3(1, 0, 0);
+  const v = layout.textV ?? new THREE.Vector3(0, 1, 0);
+  const fontSize = layout.dashSize * 2.8;
+  const quaternion = useMemo(() => {
+    const n = new THREE.Vector3().crossVectors(u, v).normalize();
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, v, n));
+  }, [u, v]);
+  const position = useMemo(() => {
+    const p = label.position.clone();
+    const off = fontSize * 0.4;
+    if (label.align === "left") p.addScaledVector(u, off);
+    else if (label.align === "right") p.addScaledVector(u, -off);
+    else if (label.align === "above") p.addScaledVector(v, off * 0.6);
+    return p;
+  }, [label, u, v, fontSize]);
+  return (
+    <Text
+      position={position}
+      quaternion={quaternion}
+      fontSize={fontSize}
+      color={label.color}
+      anchorX={label.align === "left" ? "left" : label.align === "right" ? "right" : "center"}
+      anchorY={label.align === "above" ? "bottom" : "middle"}
+      renderOrder={1000}
+      material-depthTest={false}
+      material-toneMapped={false}
+      raycast={noRaycast}
+    >
+      {label.text}
+    </Text>
+  );
+}
 
 /**
  * Draws the dimension overlay from the Dim_* empties of a "Manually Modelled"
@@ -32,14 +67,21 @@ const ALIGN_TRANSFORM = {
 export function ModelDimensions({
   scene,
   modelName,
+  modelId,
 }: {
   scene: THREE.Object3D;
   modelName?: string | null;
+  modelId?: string | null;
 }) {
-  const layouts = useMemo(
-    () => buildDimensionLayouts(scene, getFixedDimensions(modelName)),
-    [scene, modelName]
-  );
+  const layouts = useMemo(() => {
+    const fixed = getFixedDimensions(modelName);
+    const manual = buildDimensionLayouts(scene, fixed);
+    if (fixed.tee) return manual;
+    // Keep the cut-length rows clear of the A/B/C dimensions on manual models
+    const size = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3());
+    const clearance = manual.length ? Math.max(size.x, size.y, size.z) * 0.23 : 0;
+    return [...manual, ...buildCutLengthLayouts(scene, modelId ?? modelName, clearance)];
+  }, [scene, modelName, modelId]);
   if (layouts.length === 0) return null;
 
   return (
@@ -72,28 +114,7 @@ export function ModelDimensions({
             </mesh>
           ))}
           {l.labels.map((lb, i) => (
-            <Html
-              key={i}
-              position={lb.position}
-              center={lb.align === "center"}
-              zIndexRange={[10, 0]}
-              style={{ pointerEvents: "none" }}
-            >
-              <span
-                style={{
-                  color: lb.color,
-                  fontWeight: 400,
-                  fontSize: 16,
-                  fontFamily: "Arial, Helvetica, sans-serif",
-                  userSelect: "none",
-                  whiteSpace: "nowrap",
-                  display: "inline-block",
-                  transform: ALIGN_TRANSFORM[lb.align],
-                }}
-              >
-                {lb.text}
-              </span>
-            </Html>
+            <DimensionText key={i} layout={l} label={lb} />
           ))}
         </group>
       ))}
