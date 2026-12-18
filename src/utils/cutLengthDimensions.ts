@@ -1,15 +1,16 @@
 import * as THREE from "three";
 import crimpBySize from "../data/crimpDimensionsBySize.json";
 import crimpByFamily from "../data/crimpDimensionsByFamily.json";
-import seatDims from "../data/seatDimensions.json";
+import seatBDims from "../data/seatBDimensions.json";
 import type { DimensionLayout, DimensionLine } from "./dimensionUtils";
 
 /**
  * Tip -> cut length and seat -> cut length dimensions, shown for every fitting.
- * Same data and rules as the BMRS configurator (see BMRS-FE/dimension-logic.md):
+ * Same data and rules as the BMRS configurator (BMRS-FE/src/utils/fittingDimensionPoints.ts):
  *   - the fitting lies along local X; the Crimp (or Socket / PressLock) mesh is at the hose end
  *   - cut  = hose end of the crimp + cutToHoseShowing (mm)
- *   - seat = cut + seat distance (mm)
+ *   - B    = hose showing -> seat (mm), from seatBDimensions.json
+ *   - seat-to-cut = B - cutToHoseShowing; no seat when B is missing or not past the cut
  *   - tip  = far end of the fitting (filter accessory ignored)
  * Scene units are metres; labels are shown in mm.
  */
@@ -22,7 +23,30 @@ const familyTable = crimpByFamily as unknown as Record<
   string,
   Record<string, { cutToHoseShowing: number }>
 >;
-const seatTable = seatDims as Record<string, number>;
+const seatBTable = seatBDims as Record<string, number | string>;
+
+// Sheet names ending in X (e.g. "AC-10-08-GX") stand for any one final character.
+const seatBWildcards = Object.entries(seatBTable)
+  .filter(([id, v]) => typeof v === "number" && id.endsWith("X"))
+  .map(([id, v]) => ({
+    b: v as number,
+    re: new RegExp(`^${id.slice(0, -1).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[0-9A-Z]$`),
+  }));
+
+/** Dimension B in mm (hose showing -> seat), if the sheet gives one. */
+const dimensionBMm = (modelId: string): number | undefined => {
+  const exact = seatBTable[modelId];
+  if (typeof exact === "number") return exact;
+  return seatBWildcards.find(({ re }) => re.test(modelId))?.b;
+};
+
+/** Seat-to-cut in mm: B - cutToHoseShowing, only when B lies past the cut. */
+export const seatToCutMm = (modelId: string, cutMm: number): number | undefined => {
+  const bMm = dimensionBMm(modelId);
+  return bMm !== undefined && bMm > cutMm ? bMm - cutMm : undefined;
+};
+
+const inSeatSheet = (name: string) => dimensionBMm(name) !== undefined;
 
 const isFilterAccessory = (name: string) => {
   const n = name.toLowerCase();
@@ -43,8 +67,8 @@ const resolveModelId = (scene: THREE.Object3D, fallback?: string | null) => {
   const names: string[] = [];
   scene.traverse((o) => o.name && names.push(o.name));
   return (
-    names.find((n) => n in seatTable) ??
-    (fallback && (fallback in seatTable || cutDistanceMm(fallback) !== undefined)
+    names.find(inSeatSheet) ??
+    (fallback && (inSeatSheet(fallback) || cutDistanceMm(fallback) !== undefined)
       ? fallback
       : undefined) ??
     names.find((n) => /^[A-Z]{2,4}-\d{2}/.test(n))
@@ -71,14 +95,16 @@ export function buildCutLengthLayouts(
   if (!modelId) return [];
   const cutMm = cutDistanceMm(modelId);
   if (cutMm === undefined) return [];
-  const seatMm = seatTable[modelId];
+  const seatMm = seatToCutMm(modelId, cutMm);
 
   const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o);
   const crimpBox = boxOf(crimp);
   const all = new THREE.Box3();
   const others = new THREE.Box3();
+  const meshBoxes: THREE.Box3[] = [];
   for (const m of meshes) {
     const b = boxOf(m);
+    meshBoxes.push(b);
     all.union(b);
     if (m !== crimp) others.union(b);
   }
@@ -89,8 +115,13 @@ export function buildCutLengthLayouts(
   const z = all.getCenter(new THREE.Vector3()).z;
 
   const xCut = hoseEndX + toward * cutMm * MM;
-  const xSeat = seatMm !== undefined ? hoseEndX + toward * (cutMm + seatMm) * MM : undefined;
   const xTip = toward > 0 ? all.max.x : all.min.x;
+  // Special case: when the sheet's B puts the seat past the tip, it would sit
+  // in empty space beyond the fitting (minX / maxX), so clamp it to the tip.
+  // Every other seat keeps its sheet value.
+  const xSeatRaw = seatMm !== undefined ? hoseEndX + toward * (cutMm + seatMm) * MM : undefined;
+  const xSeat =
+    xSeatRaw !== undefined && (xSeatRaw - xTip) * toward > 0 ? xTip : xSeatRaw;
 
   // Height of the fitting surface at x, so extension lines start on the part.
   const ray = new THREE.Raycaster();
@@ -100,7 +131,24 @@ export function buildCutLengthLayouts(
       const hit = ray.intersectObjects(meshes, false)[0];
       if (hit) return hit.point.y;
     }
-    return all.max.y;
+    // Fallback 1: highest vertex within a ±1.5 mm slice around x (world space)
+    const v = new THREE.Vector3();
+    let bestY = -Infinity;
+    for (const m of meshes) {
+      const pos = m.geometry?.attributes?.position;
+      if (!pos) continue;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+        if (Math.abs(v.x - x) <= 0.0015 && v.y > bestY) bestY = v.y;
+      }
+    }
+    if (bestY !== -Infinity) return bestY;
+    // Fallback 2: top of any mesh bounding box spanning x
+    let topY = -Infinity;
+    for (const b of meshBoxes) {
+      if (x >= b.min.x - 0.0015 && x <= b.max.x + 0.0015) topY = Math.max(topY, b.max.y);
+    }
+    return topY !== -Infinity ? topY : crimpBox.max.y;
   };
 
   const size = all.getSize(new THREE.Vector3());
